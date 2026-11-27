@@ -14,14 +14,59 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 
 /*
  * mul_submit - This is the solution multiply function that you will be
- *     graded on for Part C of the assignment. Do not change the
- *     description string "Multiply submission", as the driver searches
- *     for that string to identify the multiply function to be graded.
- *     C starts out holding garbage, so every element of C must be written.
+ *     graded on. Do not change the description string "Multiply submission",
+ *     as the driver searches for that string to identify the multiply
+ *     function to be graded. C starts out holding garbage, so every element
+ *     of C must be written.
  */
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i, k, i0, j0, k0, a;
+    int c0, c1, c2, c3, c4, c5, c6, c7;
+
+    /* 8x8 的 C 块 + 8 个 k 的块内累加：每个 k0 块的工作集是
+       A 的 8 个行块、B 的 8 个行块和 C 的 8 个行块，共 24 块，能放进 32 组缓存。 */
+    for (i0 = 0; i0 < N; i0 += 8) {
+        for (j0 = 0; j0 < N; j0 += 8) {
+            for (k0 = 0; k0 < M; k0 += 8) {
+                for (i = i0; i < i0 + 8; i++) {
+                    if (k0 == 0) {
+                        c0 = 0; c1 = 0; c2 = 0; c3 = 0;
+                        c4 = 0; c5 = 0; c6 = 0; c7 = 0;
+                    } else {
+                        c0 = C[i][j0 + 0];
+                        c1 = C[i][j0 + 1];
+                        c2 = C[i][j0 + 2];
+                        c3 = C[i][j0 + 3];
+                        c4 = C[i][j0 + 4];
+                        c5 = C[i][j0 + 5];
+                        c6 = C[i][j0 + 6];
+                        c7 = C[i][j0 + 7];
+                    }
+                    for (k = k0; k < k0 + 8; k++) {
+                        a = A[i][k];
+                        c0 += a * B[k][j0 + 0];
+                        c1 += a * B[k][j0 + 1];
+                        c2 += a * B[k][j0 + 2];
+                        c3 += a * B[k][j0 + 3];
+                        c4 += a * B[k][j0 + 4];
+                        c5 += a * B[k][j0 + 5];
+                        c6 += a * B[k][j0 + 6];
+                        c7 += a * B[k][j0 + 7];
+                    }
+                    C[i][j0 + 0] = c0;
+                    C[i][j0 + 1] = c1;
+                    C[i][j0 + 2] = c2;
+                    C[i][j0 + 3] = c3;
+                    C[i][j0 + 4] = c4;
+                    C[i][j0 + 5] = c5;
+                    C[i][j0 + 6] = c6;
+                    C[i][j0 + 7] = c7;
+                }
+            }
+        }
+    }
 }
 
 /*
@@ -58,9 +103,9 @@ void registerFunctions()
 }
 
 /*
- * is_mul - This helper function checks if C is the product of A and B.
- *     You can check the correctness of your multiply by calling it
- *     before returning from the multiply function.
+ * is_mul - This helper function checks if C is the product of
+ *     A and B. You can check the correctness of your multiply by calling
+ *     it before returning from the multiply function.
  */
 int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
